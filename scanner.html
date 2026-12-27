@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Davomat skaneri</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>body{font-family:sans-serif;text-align:center;padding:40px 16px;background:var(--tg-theme-bg-color,#fff);color:var(--tg-theme-text-color,#000)}button{font-size:18px;padding:14px 24px}</style>
+</head>
+<body>
+<p id="msg">QR-kodni kameraga tuting.</p>
+<button id="btn">📷 Kamerani ochish</button>
+<script>
+const tg = window.Telegram.WebApp;
+const msg = document.getElementById("msg");
+let done = false;
+function scan() {
+  if (!tg.isVersionAtLeast("6.4")) { msg.textContent = "Telefondagi Telegram'ni yangilang va botdagi tugma orqali oching."; return; }
+  tg.showScanQrPopup({ text: "Qatnashuvchining QR-kodi" }, function (data) {
+    if (done) return true;
+    if (!/[?&]start=\d{1,2}_\d{9}(-\d+)?$/.test(data)) { msg.textContent = "Bu kurs QR-kodi emas."; return false; }
+    done = true;
+    tg.closeScanQrPopup();
+    tg.sendData(data);
+    return true;
+  });
+}
+document.getElementById("btn").onclick = scan;
+tg.ready();
+scan();
+</script>
+</body>
+</html>
